@@ -14,6 +14,7 @@ import AppIcon from '@/components/base/AppIcon.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import AlertMessage from '@/components/base/AlertMessage.vue'
+import ConfirmDialog from '@/components/base/ConfirmDialog.vue'
 
 const auth = useAuthStore()
 const toast = useToastStore()
@@ -21,6 +22,8 @@ const toast = useToastStore()
 const daftar = ref([])
 const loading = ref(true)
 const galat = ref('')
+const kategoriDihapus = ref(null)
+const menghapus = ref(false)
 
 // Formulir di sisi kiri dipakai untuk tambah sekaligus ubah
 const form = reactive({ id: null, nama: '', deskripsi: '' })
@@ -65,14 +68,21 @@ async function simpan() {
   }
 }
 
-async function hapus(k) {
-  if (!confirm(`Hapus kategori "${k.nama}"?`)) return
+function hapus(k) {
+  kategoriDihapus.value = k
+}
+
+async function konfirmasiHapus() {
+  menghapus.value = true
   try {
-    const hasil = await deleteKategori(k.id)
+    const hasil = await deleteKategori(kategoriDihapus.value.id)
     toast.success(hasil.message)
     muat()
   } catch (error) {
     toast.error(pesanGalat(error))
+  } finally {
+    menghapus.value = false
+    kategoriDihapus.value = null
   }
 }
 
@@ -142,6 +152,14 @@ onMounted(muat)
         </div>
       </section>
     </div>
+    <ConfirmDialog
+      :open="Boolean(kategoriDihapus)"
+      title="Hapus kategori"
+      :message="`Hapus kategori '${kategoriDihapus?.nama}'?`"
+      :loading="menghapus"
+      @confirm="konfirmasiHapus"
+      @cancel="kategoriDihapus = null"
+    />
   </div>
 </template>
 

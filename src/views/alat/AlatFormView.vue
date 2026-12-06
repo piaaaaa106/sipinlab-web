@@ -1,7 +1,7 @@
 <!-- src/views/alat/AlatFormView.vue -->
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { useToastStore } from '@/stores/toast'
 import { createAlat, getAlatById, updateAlat } from '@/services/alatService'
 import { getKategori } from '@/services/kategoriService'
@@ -35,6 +35,16 @@ const galat = ref('')
 const opsiKategori = ref([])
 const menyimpan = ref(false)
 const infoStok = ref('')
+const berubah = ref(false)
+const tersimpan = ref(false)
+
+watch(form, () => (berubah.value = true), { deep: true })
+
+onBeforeRouteLeave(() => {
+  if (berubah.value && !tersimpan.value) {
+    return confirm('Perubahan belum disimpan. Tinggalkan halaman?')
+  }
+})
 
 // Validasi sisi klien: cegah kiriman yang jelas salah sebelum ke server
 function validasiKlien() {
@@ -55,6 +65,7 @@ async function simpan() {
     const payload = { ...form, jumlah_total: Number(form.jumlah_total) }
     const hasil = modeUbah.value ? await updateAlat(props.id, payload) : await createAlat(payload)
     toast.success(hasil.message)
+    tersimpan.value = true
     router.push({ name: 'alat' })
   } catch (error) {
     // Galat 422 dari Laravel ditampilkan di bawah kolom masing-masing
@@ -83,6 +94,8 @@ onMounted(async () => {
       })
       const dipinjam = alat.jumlah_total - alat.jumlah_tersedia
       infoStok.value = `${alat.jumlah_tersedia} unit tersedia, ${dipinjam} unit sedang dipinjam.`
+      await nextTick()
+      berubah.value = false
     }
   } catch (error) {
     galat.value = pesanGalat(error)

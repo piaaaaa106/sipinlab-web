@@ -16,6 +16,7 @@ import StatusBadge from '@/components/base/StatusBadge.vue'
 import PaginationBar from '@/components/base/PaginationBar.vue'
 import EmptyState from '@/components/base/EmptyState.vue'
 import AlertMessage from '@/components/base/AlertMessage.vue'
+import ConfirmDialog from '@/components/base/ConfirmDialog.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -91,14 +92,24 @@ function gantiHalaman(halaman) {
   muatAlat()
 }
 
-async function hapus(alat) {
-  if (!confirm(`Hapus alat "${alat.nama}"?`)) return
+const alatDihapus = ref(null)
+const menghapus = ref(false)
+
+function hapus(alat) {
+  alatDihapus.value = alat
+}
+
+async function konfirmasiHapus() {
+  menghapus.value = true
   try {
-    const hasil = await deleteAlat(alat.id)
+    const hasil = await deleteAlat(alatDihapus.value.id)
     toast.success(hasil.message)
     muatAlat()
   } catch (error) {
     toast.error(pesanGalat(error))
+  } finally {
+    menghapus.value = false
+    alatDihapus.value = null
   }
 }
 
@@ -152,7 +163,9 @@ onMounted(() => {
                 <code>{{ alat.kode }}</code>
               </td>
               <td>
-                <strong>{{ alat.nama }}</strong>
+                <RouterLink :to="`/alat/${alat.id}`"
+                  ><strong>{{ alat.nama }}</strong></RouterLink
+                >
                 <div class="text-muted">{{ alat.merek }}</div>
               </td>
               <td>{{ alat.kategori?.nama }}</td>
@@ -190,6 +203,14 @@ onMounted(() => {
 
       <PaginationBar :meta="meta" @change="gantiHalaman" />
     </section>
+    <ConfirmDialog
+      :open="Boolean(alatDihapus)"
+      title="Hapus alat"
+      :message="`Hapus alat '${alatDihapus?.nama}'?`"
+      :loading="menghapus"
+      @confirm="konfirmasiHapus"
+      @cancel="alatDihapus = null"
+    />
   </div>
 </template>
 
