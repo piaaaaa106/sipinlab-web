@@ -1,9 +1,9 @@
 <!-- src/views/ProfilView.vue -->
 <script setup>
+import { useAuthStore } from '@/stores/auth'
 import StatusBadge from '@/components/base/StatusBadge.vue'
 
-// Sementara data tetap (sama seperti di AppTopbar). Modul 6 diganti data dari store Pinia.
-const user = { name: 'Admin Laboratorium', role: 'admin' }
+const auth = useAuthStore()
 </script>
 
 <template>
@@ -15,10 +15,11 @@ const user = { name: 'Admin Laboratorium', role: 'admin' }
       </div>
     </div>
     <div class="card">
-      <p><strong>Nama:</strong> {{ user.name }}</p>
+      <p><strong>Nama:</strong> {{ auth.user?.name }}</p>
+      <p><strong>Surel:</strong> {{ auth.user?.email }}</p>
       <p>
         <strong>Peran:</strong>
-        <StatusBadge :value="user.role" />
+        <StatusBadge v-if="auth.user" :value="auth.user.role" />
       </p>
     </div>
   </div>
