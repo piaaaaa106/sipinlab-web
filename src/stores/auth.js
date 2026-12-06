@@ -10,6 +10,15 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isLoggedIn = computed(() => Boolean(token.value))
   const isAdmin = computed(() => user.value?.role === 'admin')
+  const inisial = computed(() =>
+    (user.value?.name ?? '')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((kata) => kata[0])
+      .join('')
+      .toUpperCase(),
+  )
 
   async function login(email, password) {
     const hasil = await authService.login(email, password)
@@ -31,5 +40,5 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { token, user, isLoggedIn, isAdmin, login, logout }
+  return { token, user, isLoggedIn, isAdmin, inisial, login, logout }
 })

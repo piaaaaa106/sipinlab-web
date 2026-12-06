@@ -16,6 +16,7 @@ const form = reactive({ email: '', password: '' })
 const errors = ref({})
 const pesan = ref(route.query.sesi === 'habis' ? 'Sesi Anda berakhir. Silakan masuk kembali.' : '')
 const loading = ref(false)
+const tampilSandi = ref(false)
 
 async function masuk() {
   loading.value = true
@@ -63,11 +64,15 @@ async function masuk() {
         <BaseInput
           v-model="form.password"
           label="Kata sandi"
-          type="password"
+          :type="tampilSandi ? 'text' : 'password'"
           placeholder="••••••••"
           :error="errors.password"
           required
         />
+        <BaseButton variant="ghost" size="sm" @click="tampilSandi = !tampilSandi">
+          {{ tampilSandi ? 'Sembunyikan' : 'Tampilkan' }} kata sandi
+        </BaseButton>
+
         <BaseButton type="submit" :loading="loading" block>Masuk</BaseButton>
         <p class="demo">Akun latihan: <code>admin@sipinlab.test</code> / <code>password</code></p>
       </form>

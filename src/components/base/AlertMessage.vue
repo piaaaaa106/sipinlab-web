@@ -25,8 +25,20 @@ defineProps({
   margin-bottom: var(--space-4);
   font-weight: 500;
 }
-.alert-danger { background: var(--color-danger-soft); color: var(--color-danger); }
-.alert-success { background: var(--color-success-soft); color: var(--color-success); }
-.alert-warning { background: var(--color-warning-soft); color: var(--color-warning); }
-.alert-info { background: var(--color-info-soft); color: var(--color-info); }
+.alert-danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.alert-success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.alert-warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+.alert-info {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
 </style>
