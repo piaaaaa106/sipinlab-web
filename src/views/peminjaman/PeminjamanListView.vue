@@ -30,6 +30,7 @@ const filter = reactive({ status: '', search: '', page: 1 })
 const loading = ref(false)
 const galat = ref('')
 const prosesId = ref(null) // id baris yang sedang diproses pengembaliannya
+const mengunduh = ref(false) // true saat berkas CSV sedang disiapkan
 
 async function muat() {
   loading.value = true
@@ -78,6 +79,75 @@ async function kembalikan(p) {
   }
 }
 
+// Selisih hari antara hari ini dan rencana kembali (hanya untuk yang masih dipinjam)
+function hariTerlambat(p) {
+  if (p.status !== 'dipinjam') return 0
+  const rencana = new Date(`${p.tanggal_kembali_rencana}T00:00:00`)
+  const hariIni = new Date()
+  hariIni.setHours(0, 0, 0, 0)
+  const selisih = Math.round((hariIni - rencana) / 86400000)
+  return selisih > 0 ? selisih : 0
+}
+
+// Mengekspor peminjaman sesuai tab dan pencarian yang sedang aktif
+async function unduhCsv() {
+  mengunduh.value = true
+  try {
+    // Ambil semua data (bukan hanya halaman yang tampil)
+    const hasil = await getPeminjaman({
+      status: filter.status,
+      search: filter.search,
+      per_page: 100,
+    })
+
+    const kolom = [
+      'Kode',
+      'Nama peminjam',
+      'NIM',
+      'Alat',
+      'Jumlah',
+      'Tanggal pinjam',
+      'Rencana kembali',
+      'Status',
+    ]
+
+    // Bungkus tiap nilai dengan tanda kutip, dan gandakan kutip di dalam nilai
+    const escape = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`
+
+    const baris = hasil.data.map((p) =>
+      [
+        p.kode,
+        p.nama_peminjam,
+        p.nim,
+        p.alat?.nama,
+        p.jumlah,
+        p.tanggal_pinjam,
+        p.tanggal_kembali_rencana,
+        p.terlambat ? 'terlambat' : p.status,
+      ]
+        .map(escape)
+        .join(','),
+    )
+
+    const isi = [kolom.map(escape).join(','), ...baris].join('\n')
+
+    // \ufeff (BOM) agar Excel membaca huruf dengan benar
+    const blob = new Blob(['\ufeff' + isi], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `peminjaman-${filter.status || 'semua'}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+
+    toast.success(`${hasil.data.length} baris diunduh.`)
+  } catch (error) {
+    toast.error(pesanGalat(error))
+  } finally {
+    mengunduh.value = false
+  }
+}
+
 onMounted(muat)
 </script>
 
@@ -112,6 +182,9 @@ onMounted(muat)
           v-model="filter.search"
           placeholder="Cari kode, nama peminjam, NIM, atau alat…"
         />
+        <BaseButton variant="secondary" :loading="mengunduh" @click="unduhCsv">
+          <AppIcon name="download" :size="16" /> Unduh CSV
+        </BaseButton>
       </div>
 
       <AlertMessage :message="galat" />
@@ -126,6 +199,7 @@ onMounted(muat)
               <th>Tgl pinjam</th>
               <th>Rencana kembali</th>
               <th>Status</th>
+              <th class="text-right">Terlambat (hari)</th>
               <th class="text-right">Aksi</th>
             </tr>
           </thead>
@@ -149,6 +223,12 @@ onMounted(muat)
                 </div>
               </td>
               <td><StatusBadge :value="p.terlambat ? 'terlambat' : p.status" /></td>
+              <td class="text-right">
+                <strong v-if="hariTerlambat(p) > 0" style="color: var(--color-danger)">
+                  {{ hariTerlambat(p) }}
+                </strong>
+                <span v-else class="text-muted">–</span>
+              </td>
               <td>
                 <div class="actions">
                   <BaseButton
@@ -159,6 +239,13 @@ onMounted(muat)
                     @click="kembalikan(p)"
                   >
                     <AppIcon name="undo" :size="16" /> Kembalikan
+                  </BaseButton>
+                  <BaseButton
+                    variant="ghost"
+                    size="sm"
+                    @click="router.push(`/peminjaman/${p.id}/bukti`)"
+                  >
+                    Cetak bukti
                   </BaseButton>
                 </div>
               </td>

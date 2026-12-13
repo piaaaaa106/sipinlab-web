@@ -138,3 +138,14 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+@media print {
+  .sidebar,
+  .topbar,
+  .crumb {
+    display: none !important;
+  }
+  .main {
+    margin-left: 0 !important;
+  }
+}
