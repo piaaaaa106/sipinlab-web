@@ -1,44 +1,26 @@
-# sipinlab-web
+# SIPINLAB Web
 
-This template should help get you started developing with Vue 3 in Vite.
+Frontend Sistem Informasi Peminjaman Alat Laboratorium (Vue 3, Vite, Pinia, Vue Router, Axios, PWA).
 
-## Recommended IDE Setup
+## Demo
+- Aplikasi: https://sipinlab-web-flame.vercel.app/login?redirect=/
+- API: belum di-deploy sendiri (lihat laporan)
+- Akun uji: admin@sipinlab.test / password
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
+## Cara menjalankan
 ```sh
+git clone https://github.com/piaaaaa106/sipinlab-web.git
+cd sipinlab-web
 npm install
+cp .env.example .env      # isi VITE_API_URL dengan alamat API
+npm run dev               # pengembangan
+npm run build             # build produksi
+npm run preview           # uji PWA di http://localhost:4173
+npm run lint              # periksa kode
 ```
 
-### Compile and Hot-Reload for Development
+## Teknologi
+Vue 3, Vite, Vue Router, Pinia, Axios, vite-plugin-pwa (Workbox).
 
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+## Rekomendasi IDE
+[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (nonaktifkan Vetur).
